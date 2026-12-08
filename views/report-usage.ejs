@@ -359,7 +359,9 @@
         <!-- Report Summary -->
         <div class="report-summary">
           <div class="summary-item">
-            <div class="summary-value"><%= report.length %></div>
+          <div class="summary-value">
+          <%= report.filter(user => Object.keys(user.matumiziByDate).length > 0).length %>
+           </div>
             <div class="summary-label">Watumiaji</div>
           </div>
           
@@ -402,7 +404,7 @@
             <div class="user-block">
               <h2>
                 <i class="fas fa-user"></i> <%= user.jina %>
-                <span class="clinic-tag">Kisiwani</span>
+                <span class="clinic-tag"><%= user.clinicName || 'Kituo hakijatajwa' %></span>
               </h2>
 
               <% Object.keys(user.matumiziByDate).forEach(date => { %>
@@ -438,49 +440,53 @@
     const modeSelect = document.getElementById('mode');
     const fromInput = document.getElementById('from');
     const toInput = document.getElementById('to');
-    const today = new Date().toISOString().split('T')[0];
-    
-    // Set default dates
+
+    function formatLocalDate(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+
+      return `${year}-${month}-${day}`;
+    }
+
+    const today = formatLocalDate(new Date());
+
     if (!fromInput.value) fromInput.value = today;
     if (!toInput.value) toInput.value = today;
-    
-    // Set mode to 'week' by default if not specified
+
     if (!modeSelect.value) {
       modeSelect.value = 'week';
     }
-    
-    // Update date fields based on mode selection
+
     function updateDates() {
       const now = new Date();
-      
+
       if (modeSelect.value === 'day') {
         fromInput.value = today;
         toInput.value = today;
-      } 
+      }
       else if (modeSelect.value === 'week') {
         const day = now.getDay();
         const startDate = new Date(now);
         startDate.setDate(now.getDate() - day);
-        
+
         const endDate = new Date(startDate);
         endDate.setDate(startDate.getDate() + 6);
-        
-        fromInput.value = startDate.toISOString().split('T')[0];
-        toInput.value = endDate.toISOString().split('T')[0];
+
+        fromInput.value = formatLocalDate(startDate);
+        toInput.value = formatLocalDate(endDate);
       }
       else if (modeSelect.value === 'month') {
         const startDate = new Date(now.getFullYear(), now.getMonth(), 1);
         const endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-        
-        fromInput.value = startDate.toISOString().split('T')[0];
-        toInput.value = endDate.toISOString().split('T')[0];
+
+        fromInput.value = formatLocalDate(startDate);
+        toInput.value = formatLocalDate(endDate);
       }
     }
-    
-    // Set initial dates
+
     updateDates();
-    
-    // Update dates when mode changes
+
     modeSelect.addEventListener('change', updateDates);
   });
 </script>
