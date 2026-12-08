@@ -32,10 +32,7 @@ const SHEETS = {
   CLINICS: { name: 'Clinics', headers: ['id', 'jina'] }
 };
 
-// Helper function to filter Kisiwani users
-function filterKisiwaniUsers(users) {
-  return users.filter(user => user.clinicId === 'C001');
-}
+
 
 
 
@@ -392,7 +389,7 @@ app.get('/', async (req, res, next) => {
       ]);
       
       // Only show Kisiwani users (clinicId 'C001')
-      const watumiaji = filterKisiwaniUsers(allWatumiaji);
+      const watumiaji = allWatumiaji;
       
       res.render('log-usage', { 
         dawa, 
@@ -461,7 +458,7 @@ app.get('/', async (req, res, next) => {
         ]);
         
         // Only show Kisiwani users in the form
-        const watumiaji = filterKisiwaniUsers(allWatumiaji);
+        const watumiaji = allWatumiaji;
         
         return res.render('log-usage', {
           dawa,
@@ -516,11 +513,6 @@ app.get('/', async (req, res, next) => {
       }
       
       // Validate user is from Kisiwani
-      if (mtumiaji.clinicId !== 'C001') {
-        return res.status(400).render('error', {
-          message: 'Samahani, mtumiaji huyu sio wa Kisiwani'
-        });
-      }
 
       const userClinicId = mtumiaji.clinicId || 'unknown';
       const now = new Date();
@@ -674,12 +666,7 @@ app.get('/admin/watumiaji', async (req, res, next) => {
       userUsage: {},
       clinicStats: {},
       usersPerClinic: {},
-      allMedicines: dawa.filter(d => d?.id).map(d => ({
-        id: d.id,
-        jina: d.jina || 'Unknown',
-        aina: d.type || 'Unknown',
-        remaining: parseInt(d.kilichobaki) || 0
-      })),
+      allMedicines: [],
       mostConsumedMedicines: []
     };
 
@@ -740,21 +727,25 @@ app.get('/admin/watumiaji', async (req, res, next) => {
       }
 
       // Track global medicine usage (REMAINING STOCK FIX)
-      if (!stats.medicineUsage[usage.dawaId]) {
-        stats.medicineUsage[usage.dawaId] = {
-          name: medicine.jina || 'Unknown',
-          totalUsed: 0,
-          remaining: parseInt(dawaMap[usage.dawaId]?.kilichobaki) || 0, // Direct from source
-          users: new Set(),
-          clinics: new Set()
-        };
-      }
-      
-      // Always update remaining from current source
-      stats.medicineUsage[usage.dawaId].remaining = parseInt(dawaMap[usage.dawaId]?.kilichobaki) || 0;
-      stats.medicineUsage[usage.dawaId].totalUsed += usageAmount;
-      stats.medicineUsage[usage.dawaId].users.add(usage.mtumiajiId);
-      stats.medicineUsage[usage.dawaId].clinics.add(clinicId);
+     // Track global medicine usage and remaining stock
+if (!stats.medicineUsage[usage.dawaId]) {
+  stats.medicineUsage[usage.dawaId] = {
+    name: medicine.jina || 'Unknown',
+    totalUsed: 0,
+    remaining: Number(medicine.kiasi) || 0,
+    users: new Set(),
+    clinics: new Set()
+  };
+}
+
+stats.medicineUsage[usage.dawaId].totalUsed += usageAmount;
+
+stats.medicineUsage[usage.dawaId].remaining =
+  (Number(medicine.kiasi) || 0) -
+  stats.medicineUsage[usage.dawaId].totalUsed;
+
+stats.medicineUsage[usage.dawaId].users.add(usage.mtumiajiId);
+stats.medicineUsage[usage.dawaId].clinics.add(clinicId);
 
       // Track clinic-specific usage
       if (!stats.clinicStats[clinicId]) {
@@ -778,10 +769,14 @@ app.get('/admin/watumiaji', async (req, res, next) => {
       stats.clinicStats[clinicId].medicinesUsed[usage.dawaId].totalUsed += usageAmount;
     });
 
-    // 5. Calculate user stats
-    stats.activeUsers = activeUserIds.size;
-    stats.inactiveUsers = stats.totalUsers - stats.activeUsers;
-    
+     // Calculate remaining stock for all medicines
+    stats.allMedicines = dawa.filter(d => d?.id).map(d => ({
+      id: d.id,
+      jina: d.jina || 'Unknown',
+      aina: d.aina || 'Unknown',
+      remaining: (Number(d.kiasi) || 0) -
+        (stats.medicineUsage[d.id]?.totalUsed || 0)
+    }));
     stats.summary.averageUsagePerUser = stats.activeUsers > 0 
       ? (stats.summary.totalConsumption / stats.activeUsers)
       : 0;
@@ -895,7 +890,7 @@ app.get('/admin/watumiaji', async (req, res, next) => {
         selectedMedicineReport = {
           name: medicineData.jina || 'Unknown',
           totalUsed: medicineUsage.totalUsed,
-          remaining: parseInt(medicineData.kilichobaki) || 0, // Direct from source
+          remaining: (Number(medicineData.kiasi) || 0) - medicineUsage.totalUsed,// Direct from source
           userCount: medicineUsage.users.size,
           clinicCount: medicineUsage.clinics.size,
           users: Array.from(medicineUsage.users).map(userId => {
@@ -978,7 +973,7 @@ app.get('/admin/watumiaji', async (req, res, next) => {
     ]);
 
     // Filter users: only show Kisiwani users (clinicId 'C001')
-    const watumiaji = allWatumiaji.filter(user => user.clinicId === 'C001');
+    const watumiaji = allWatumiaji;
 
     let startDate = null;
     let endDate = null;
@@ -1084,9 +1079,10 @@ app.get('/admin/watumiaji', async (req, res, next) => {
       });
 
       return {
-        jina: user.jina,
-        matumiziByDate: byDate
-      };
+      jina: user.jina,
+      clinicName: clinicMap[user.clinicId] || 'Kituo hakijatajwa',
+      matumiziByDate: byDate
+};
     });
 
     res.render('report-usage', {
@@ -1145,7 +1141,7 @@ app.get('/admin/watumiaji', async (req, res, next) => {
     // 4. Initialize medicine tracking with initial stock
     const dawaMap = {};
     dawa.forEach(item => {
-      const initialStock = parseInt(item.kilichobaki) || 0;
+      const initialStock = Number(item.kiasi) || 0;
       dawaMap[item.id] = item;
       medicineStats.byMedicine[item.jina] = {
         totalUsed: 0,
