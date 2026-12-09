@@ -769,17 +769,22 @@ stats.medicineUsage[usage.dawaId].clinics.add(clinicId);
       stats.clinicStats[clinicId].medicinesUsed[usage.dawaId].totalUsed += usageAmount;
     });
 
-     // Calculate remaining stock for all medicines
-    stats.allMedicines = dawa.filter(d => d?.id).map(d => ({
-      id: d.id,
-      jina: d.jina || 'Unknown',
-      aina: d.aina || 'Unknown',
-      remaining: (Number(d.kiasi) || 0) -
-        (stats.medicineUsage[d.id]?.totalUsed || 0)
-    }));
-    stats.summary.averageUsagePerUser = stats.activeUsers > 0 
-      ? (stats.summary.totalConsumption / stats.activeUsers)
-      : 0;
+    // Calculate remaining stock for all medicines
+stats.allMedicines = dawa.filter(d => d?.id).map(d => ({
+  id: d.id,
+  jina: d.jina || 'Unknown',
+  aina: d.aina || 'Unknown',
+  remaining: (Number(d.kiasi) || 0) -
+    (stats.medicineUsage[d.id]?.totalUsed || 0)
+}));
+
+// 5. Calculate user stats
+stats.activeUsers = activeUserIds.size;
+stats.inactiveUsers = stats.totalUsers - stats.activeUsers;
+
+stats.summary.averageUsagePerUser = stats.activeUsers > 0
+  ? (stats.summary.totalConsumption / stats.activeUsers)
+  : 0;
 
     // 6. Calculate clinic stats
     watumiaji.forEach(user => {
