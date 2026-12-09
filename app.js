@@ -759,24 +759,6 @@ const usageDate = usage.tarehe ? new Date(usage.tarehe) : null;
 
       // Track global medicine usage (REMAINING STOCK FIX)
      // Track global medicine usage and remaining stock
-if (!stats.medicineUsage[usage.dawaId]) {
-  stats.medicineUsage[usage.dawaId] = {
-    name: medicine.jina || 'Unknown',
-    totalUsed: 0,
-    remaining: Number(medicine.kiasi) || 0,
-    users: new Set(),
-    clinics: new Set()
-  };
-}
-
-stats.medicineUsage[usage.dawaId].totalUsed += usageAmount;
-
-stats.medicineUsage[usage.dawaId].remaining =
-  (Number(medicine.kiasi) || 0) -
-  stats.medicineUsage[usage.dawaId].totalUsed;
-
-stats.medicineUsage[usage.dawaId].users.add(usage.mtumiajiId);
-stats.medicineUsage[usage.dawaId].clinics.add(clinicId);
 
       // Track clinic-specific usage
       if (!stats.clinicStats[clinicId]) {
