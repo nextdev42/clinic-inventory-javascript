@@ -673,114 +673,110 @@ app.get('/admin/watumiaji', async (req, res, next) => {
     // 4. Process medicine usage
     const activeUserIds = new Set();
     
-    matumizi.forEach(usage => {
+   
+matumizi.forEach(usage => {
   if (!usage?.dawaId) return;
-      
-      const medicine = dawaMap[usage.dawaId];
-      if (!medicine) return;
-      const usageAmount = parseInt(usage.kiasi) || 0;
-const user = watumiaji.find(u => u.id === usage.mtumiajiId);
-const clinicId = usage.clinicId || user?.clinicId;
 
-// Track global medicine usage
-if (!stats.medicineUsage[usage.dawaId]) {
-  stats.medicineUsage[usage.dawaId] = {
-    name: medicine.jina || 'Unknown',
-    totalUsed: 0,
-    remaining: Number(medicine.kiasi) || 0,
-    users: new Set(),
-    clinics: new Set()
-  };
-}
+  const medicine = dawaMap[usage.dawaId];
+  if (!medicine) return;
 
-stats.medicineUsage[usage.dawaId].totalUsed += usageAmount;
+  const usageAmount = parseInt(usage.kiasi) || 0;
+  const usageDate = usage.tarehe ? new Date(usage.tarehe) : null;
+  const user = watumiaji.find(u => u.id === usage.mtumiajiId);
+  const clinicId = usage.clinicId || user?.clinicId;
 
-stats.medicineUsage[usage.dawaId].remaining =
-  (Number(medicine.kiasi) || 0) -
-  stats.medicineUsage[usage.dawaId].totalUsed;
+  // 1. Track global medicine usage
+  if (!stats.medicineUsage[usage.dawaId]) {
+    stats.medicineUsage[usage.dawaId] = {
+      name: medicine.jina || 'Unknown',
+      totalUsed: 0,
+      remaining: Number(medicine.kiasi) || 0,
+      users: new Set(),
+      clinics: new Set()
+    };
+  }
 
-if (usage.mtumiajiId) {
-  stats.medicineUsage[usage.dawaId].users.add(usage.mtumiajiId);
-}
+  const medicineUsage = stats.medicineUsage[usage.dawaId];
 
-if (clinicId) {
-  stats.medicineUsage[usage.dawaId].clinics.add(clinicId);
-}
+  medicineUsage.totalUsed += usageAmount;
+  medicineUsage.remaining =
+    (Number(medicine.kiasi) || 0) - medicineUsage.totalUsed;
 
-if (!user || !clinicId) return;
+  if (usage.mtumiajiId) {
+    medicineUsage.users.add(usage.mtumiajiId);
+  }
 
-const usageDate = usage.tarehe ? new Date(usage.tarehe) : null;
-      const usageAmount = parseInt(usage.kiasi) || 0;
-      const usageDate = usage.tarehe ? new Date(usage.tarehe) : null;
-      const user = watumiaji.find(u => u.id === usage.mtumiajiId);
-      const clinicId = user?.clinicId;
+  if (clinicId) {
+    medicineUsage.clinics.add(clinicId);
+  }
 
-      if (!user || !clinicId) return;
+  // 2. Track user and clinic statistics only when available
+  if (!user || !clinicId) return;
 
-      // Track active users
-      activeUserIds.add(usage.mtumiajiId);
+  activeUserIds.add(usage.mtumiajiId);
 
-      // Initialize user usage tracking
-      if (!stats.userUsage[usage.mtumiajiId]) {
-        stats.userUsage[usage.mtumiajiId] = {
-          totalUsed: 0,
-          medicines: {},
-          lastDate: null,
-          clinicId: clinicId
-        };
-      }
+  if (!stats.userUsage[usage.mtumiajiId]) {
+    stats.userUsage[usage.mtumiajiId] = {
+      totalUsed: 0,
+      medicines: {},
+      lastDate: null,
+      clinicId: clinicId
+    };
+  }
 
-      // Update usage totals
-      stats.userUsage[usage.mtumiajiId].totalUsed += usageAmount;
-      stats.summary.totalConsumption += usageAmount;
+  stats.userUsage[usage.mtumiajiId].totalUsed += usageAmount;
+  stats.summary.totalConsumption += usageAmount;
 
-      // Track medicine usage per user
-      if (!stats.userUsage[usage.mtumiajiId].medicines[usage.dawaId]) {
-        stats.userUsage[usage.mtumiajiId].medicines[usage.dawaId] = {
-          name: medicine.jina || 'Unknown',
-          totalUsed: 0,
-          lastUsed: null
-        };
-      }
-      
-      const userMed = stats.userUsage[usage.mtumiajiId].medicines[usage.dawaId];
-      userMed.totalUsed += usageAmount;
+  if (!stats.userUsage[usage.mtumiajiId].medicines[usage.dawaId]) {
+    stats.userUsage[usage.mtumiajiId].medicines[usage.dawaId] = {
+      name: medicine.jina || 'Unknown',
+      totalUsed: 0,
+      lastUsed: null
+    };
+  }
 
-      // Update dates
-      if (usageDate && !isNaN(usageDate.getTime())) {
-        if (!stats.userUsage[usage.mtumiajiId].lastDate || 
-            usageDate > stats.userUsage[usage.mtumiajiId].lastDate) {
-          stats.userUsage[usage.mtumiajiId].lastDate = usageDate;
-        }
-        if (!userMed.lastUsed || usageDate > userMed.lastUsed) {
-          userMed.lastUsed = usageDate;
-        }
-      }
+  const userMed =
+    stats.userUsage[usage.mtumiajiId].medicines[usage.dawaId];
 
-      // Track global medicine usage (REMAINING STOCK FIX)
-     // Track global medicine usage and remaining stock
+  userMed.totalUsed += usageAmount;
 
-      // Track clinic-specific usage
-      if (!stats.clinicStats[clinicId]) {
-        stats.clinicStats[clinicId] = {
-          name: clinicMap[clinicId]?.jina || 'Unknown',
-          totalUsers: 0,
-          activeUsers: 0,
-          inactiveUsers: 0,
-          medicinesUsed: {},
-          totalConsumption: 0
-        };
-      }
-      stats.clinicStats[clinicId].totalConsumption += usageAmount;
-      
-      if (!stats.clinicStats[clinicId].medicinesUsed[usage.dawaId]) {
-        stats.clinicStats[clinicId].medicinesUsed[usage.dawaId] = {
-          name: medicine.jina || 'Unknown',
-          totalUsed: 0
-        };
-      }
-      stats.clinicStats[clinicId].medicinesUsed[usage.dawaId].totalUsed += usageAmount;
-    });
+  if (usageDate && !isNaN(usageDate.getTime())) {
+    if (
+      !stats.userUsage[usage.mtumiajiId].lastDate ||
+      usageDate > stats.userUsage[usage.mtumiajiId].lastDate
+    ) {
+      stats.userUsage[usage.mtumiajiId].lastDate = usageDate;
+    }
+
+    if (!userMed.lastUsed || usageDate > userMed.lastUsed) {
+      userMed.lastUsed = usageDate;
+    }
+  }
+
+  // 3. Track clinic-specific usage
+  if (!stats.clinicStats[clinicId]) {
+    stats.clinicStats[clinicId] = {
+      name: clinicMap[clinicId]?.jina || 'Unknown',
+      totalUsers: 0,
+      activeUsers: 0,
+      inactiveUsers: 0,
+      medicinesUsed: {},
+      totalConsumption: 0
+    };
+  }
+
+  stats.clinicStats[clinicId].totalConsumption += usageAmount;
+
+  if (!stats.clinicStats[clinicId].medicinesUsed[usage.dawaId]) {
+    stats.clinicStats[clinicId].medicinesUsed[usage.dawaId] = {
+      name: medicine.jina || 'Unknown',
+      totalUsed: 0
+    };
+  }
+
+  stats.clinicStats[clinicId].medicinesUsed[usage.dawaId].totalUsed += usageAmount;
+});
+
 
     // Calculate remaining stock for all medicines
 stats.allMedicines = dawa.filter(d => d?.id).map(d => ({
