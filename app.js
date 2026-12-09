@@ -58,18 +58,7 @@ async function initializeDatabase() {
     }
 
     // Add default clinics if none exist
-    const clinicsSheet = workbook.Sheets[SHEETS.CLINICS.name];
-    const clinicsData = clinicsSheet ? xlsx.utils.sheet_to_json(clinicsSheet) : [];
-    if (!clinicsData.length) {
-      const defaultClinics = [
-        { id: 'C001', jina: 'Kisiwani' },
-        { id: 'C002', jina: 'Mikwambe' },
-        { id: 'C003', jina: 'Kibada' },
-        { id: 'C004', jina: 'Jirambe' }
-      ];
-      const ws = xlsx.utils.json_to_sheet(defaultClinics, { header: SHEETS.CLINICS.headers });
-      workbook.Sheets[SHEETS.CLINICS.name] = ws;
-    }
+    
 
     // FIX: Only process medicines if they exist and are valid
     const dawaSheet = workbook.Sheets[SHEETS.DAWA.name];
