@@ -869,7 +869,7 @@ stats.summary.averageUsagePerUser = stats.activeUsers > 0
     if (dawaType) {
       filteredUsers = filteredUsers.filter(user => 
         Object.keys(user.dawaDetails).some(dawaId => 
-          dawaMap[dawaId]?.type === dawaType
+          dawaMap[dawaId]?.aina === dawaType
         )
       );
     }
