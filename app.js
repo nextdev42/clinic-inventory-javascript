@@ -674,11 +674,42 @@ app.get('/admin/watumiaji', async (req, res, next) => {
     const activeUserIds = new Set();
     
     matumizi.forEach(usage => {
-      if (!usage?.dawaId || !usage?.mtumiajiId) return;
+  if (!usage?.dawaId) return;
       
       const medicine = dawaMap[usage.dawaId];
       if (!medicine) return;
+      const usageAmount = parseInt(usage.kiasi) || 0;
+const user = watumiaji.find(u => u.id === usage.mtumiajiId);
+const clinicId = usage.clinicId || user?.clinicId;
 
+// Track global medicine usage
+if (!stats.medicineUsage[usage.dawaId]) {
+  stats.medicineUsage[usage.dawaId] = {
+    name: medicine.jina || 'Unknown',
+    totalUsed: 0,
+    remaining: Number(medicine.kiasi) || 0,
+    users: new Set(),
+    clinics: new Set()
+  };
+}
+
+stats.medicineUsage[usage.dawaId].totalUsed += usageAmount;
+
+stats.medicineUsage[usage.dawaId].remaining =
+  (Number(medicine.kiasi) || 0) -
+  stats.medicineUsage[usage.dawaId].totalUsed;
+
+if (usage.mtumiajiId) {
+  stats.medicineUsage[usage.dawaId].users.add(usage.mtumiajiId);
+}
+
+if (clinicId) {
+  stats.medicineUsage[usage.dawaId].clinics.add(clinicId);
+}
+
+if (!user || !clinicId) return;
+
+const usageDate = usage.tarehe ? new Date(usage.tarehe) : null;
       const usageAmount = parseInt(usage.kiasi) || 0;
       const usageDate = usage.tarehe ? new Date(usage.tarehe) : null;
       const user = watumiaji.find(u => u.id === usage.mtumiajiId);
