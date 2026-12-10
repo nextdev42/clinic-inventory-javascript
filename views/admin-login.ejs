@@ -1,0 +1,40 @@
+
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login</title>
+</head>
+<body>
+  <main>
+    <h1>Ingia kama Admin</h1>
+
+    <% if (error) { %>
+      <p role="alert"><%= error %></p>
+    <% } %>
+
+    <form method="POST" action="/admin/login">
+      <label for="username">Jina la mtumiaji</label>
+      <input
+        id="username"
+        name="username"
+        type="text"
+        required
+        autocomplete="username"
+      >
+
+      <label for="password">Nenosiri</label>
+      <input
+        id="password"
+        name="password"
+        type="password"
+        required
+        autocomplete="current-password"
+      >
+
+      <button type="submit">Ingia</button>
+    </form>
+  </main>
+</body>
+</html>
