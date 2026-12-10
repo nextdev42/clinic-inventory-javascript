@@ -162,7 +162,53 @@ async function startApp() {
   app.use(express.urlencoded({ extended: true }));
   app.use(express.json());
   app.use(express.static(path.join(__dirname, 'public')));
+  // Admin Login
+app.get('/admin/login', (req, res) => {
+  if (req.session.isAdmin) {
+    return res.redirect('/admin/watumiaji');
+  }
 
+  res.render('admin-login', { error: null });
+});
+
+app.post('/admin/login', (req, res, next) => {
+  const { username, password } = req.body;
+
+  if (
+    !process.env.ADMIN_USERNAME ||
+    !process.env.ADMIN_PASSWORD ||
+    username !== process.env.ADMIN_USERNAME ||
+    password !== process.env.ADMIN_PASSWORD
+  ) {
+    return res.status(401).render('admin-login', {
+      error: 'Jina la mtumiaji au nenosiri si sahihi.'
+    });
+  }
+
+  req.session.regenerate(err => {
+    if (err) return next(err);
+
+    req.session.isAdmin = true;
+
+    req.session.save(err => {
+      if (err) return next(err);
+      res.redirect('/admin/watumiaji');
+    });
+  });
+});
+
+// Admin Logout
+app.post('/admin/logout', requireAdmin, (req, res, next) => {
+  req.session.destroy(err => {
+    if (err) return next(err);
+
+    res.clearCookie('connect.sid');
+    res.redirect('/admin/login');
+  });
+});
+
+// Protect all Admin routes
+app.use('/admin', requireAdmin);
   // Dashboard route
   
 app.get('/', async (req, res, next) => {
@@ -1275,7 +1321,7 @@ stats.summary.averageUsagePerUser = stats.activeUsers > 0
 });   
 
 
-  app.get('/mtumiaji/futa/:id', async (req, res, next) => {
+  app.get('/mtumiaji/futa/:id', requireAdmin, async (req, res, next) => {
   try {
     const { id } = req.params;
 
