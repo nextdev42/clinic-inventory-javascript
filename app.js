@@ -11,7 +11,7 @@ import session from 'express-session';
 const app = express();
 
 app.use(express.urlencoded({ extended: true }));
-
+app.set('trust proxy', 1);
 app.use(session({
   secret: process.env.SESSION_SECRET,
   resave: false,
@@ -23,7 +23,7 @@ app.use(session({
   }
 }));
 
-app.set('trust proxy', 1);
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const dataDir = path.join(__dirname, 'data');
