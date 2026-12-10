@@ -13,10 +13,14 @@ const app = express();
 app.use(express.urlencoded({ extended: true }));
 
 app.use(session({
-  secret: 'siri-yako-hapa',
+  secret: process.env.SESSION_SECRET,
   resave: false,
-  saveUninitialized: true,
-  cookie: { secure: false }
+  saveUninitialized: false,
+  cookie: {
+    secure: process.env.NODE_ENV === 'production',
+    httpOnly: true,
+    sameSite: 'lax'
+  }
 }));
 
 app.set('trust proxy', 1);
