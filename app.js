@@ -145,7 +145,13 @@ async function writeSheet(sheetKey, data) {
     return false;
   }
 }
+function requireAdmin(req, res, next) {
+  if (req.session?.isAdmin) {
+    return next();
+  }
 
+  return res.redirect('/admin/login');
+}
 async function startApp() {
   await initializeDatabase();
 
