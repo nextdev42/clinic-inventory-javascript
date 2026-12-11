@@ -5,13 +5,104 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin Login</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      background: #f5f7f8;
+      color: #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    main {
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      padding: 35px;
+      border-radius: 8px;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      color: #176b55;
+      text-align: center;
+      margin: 0 0 25px;
+      font-size: 26px;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    label {
+      font-weight: bold;
+      margin-top: 8px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 16px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #176b55;
+      box-shadow: 0 0 0 2px rgba(23, 107, 85, 0.12);
+    }
+
+    button {
+      margin-top: 18px;
+      padding: 13px;
+      background: #176b55;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #125440;
+    }
+
+    .error {
+      background: #fce8e8;
+      color: #a12626;
+      border: 1px solid #efcaca;
+      padding: 10px;
+      border-radius: 5px;
+      margin-bottom: 15px;
+    }
+
+    @media (max-width: 480px) {
+      main {
+        padding: 25px 20px;
+      }
+    }
+  </style>
 </head>
+
 <body>
   <main>
     <h1>Ingia kama Admin</h1>
 
     <% if (error) { %>
-      <p role="alert"><%= error %></p>
+      <p class="error" role="alert"><%= error %></p>
     <% } %>
 
     <form method="POST" action="/admin/login">
