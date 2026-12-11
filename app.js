@@ -1422,6 +1422,38 @@ app.post('/admin/clinics/edit/:id', async (req, res, next) => {
     next(error);
   }
 });
+
+ // Delete clinic
+app.post('/admin/clinics/delete/:id', async (req, res, next) => {
+  try {
+    const id = req.params.id;
+
+    const clinics = await readSheet('CLINICS');
+    const users = await readSheet('WATUMIAJI');
+    const matumizi = await readSheet('MATUMIZI');
+
+    const clinic = clinics.find(c => c.id === id);
+
+    if (!clinic) {
+      return res.redirect('/admin/clinics');
+    }
+
+    const hasUsers = users.some(u => u.clinicId === id);
+    const hasUsage = matumizi.some(m => m.clinicId === id);
+
+    if (hasUsers || hasUsage) {
+      return res.redirect('/admin/clinics');
+    }
+
+    const updatedClinics = clinics.filter(c => c.id !== id);
+
+    await writeSheet('CLINICS', updatedClinics);
+
+    res.redirect('/admin/clinics');
+  } catch (error) {
+    next(error);
+  }
+}); 
   // Description dump route
   app.get('/admin/maelezo-dump', async (req, res, next) => {
     try {
