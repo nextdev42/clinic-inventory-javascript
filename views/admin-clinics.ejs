@@ -85,7 +85,8 @@
               <td><%= clinic.jina %></td>
               <td><%= clinic.id %></td>
 <td>
-  <form action="/admin/clinics/edit/<%= clinic.id %>" method="POST">
+  <form action="/admin/clinics/edit/<%= clinic.id %>" method="POST"
+        style="display: inline-flex; gap: 6px; margin-bottom: 6px;">
     <input
       type="text"
       name="jina"
@@ -103,6 +104,24 @@
       cursor: pointer;
     ">
       Hariri
+    </button>
+  </form>
+
+  <form
+    action="/admin/clinics/delete/<%= clinic.id %>"
+    method="POST"
+    style="display: inline;"
+    onsubmit="return confirm('Una uhakika unataka kufuta kliniki hii?');"
+  >
+    <button type="submit" style="
+      padding: 8px 12px;
+      background: #c0392b;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    ">
+      Futa
     </button>
   </form>
 </td>
