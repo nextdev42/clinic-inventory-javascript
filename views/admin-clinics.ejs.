@@ -45,9 +45,29 @@
 <body>
   <div class="container">
     <h1>Usimamizi wa Kliniki</h1>
+    <h2>Sajili Kliniki Mpya</h2>
 
-    <h2>Kliniki Zilizosajiliwa</h2>
+<form action="/admin/clinics" method="POST">
+  <input
+    type="text"
+    name="jina"
+    placeholder="Ingiza jina la kliniki"
+    required
+    style="padding: 10px; width: 70%;"
+  >
 
+  <button type="submit" style="
+    padding: 10px 18px;
+    background: #176b55;
+    color: white;
+    border: none;
+    cursor: pointer;
+  ">
+    Sajili Kliniki
+  </button>
+</form>
+
+<h2>Kliniki Zilizosajiliwa</h2>
     <% if (clinics && clinics.length > 0) { %>
       <table>
         <thead>
