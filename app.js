@@ -1342,7 +1342,19 @@ stats.summary.averageUsagePerUser = stats.activeUsers > 0
   }
 });
 
-      
+ // Clinic Management
+app.get('/admin/clinics', async (req, res, next) => {
+  try {
+    const clinics = await readSheet('CLINICS');
+
+    res.render('admin-clinics', {
+      clinics,
+      error: null
+    });
+  } catch (error) {
+    next(error);
+  }
+});     
 
   // Description dump route
   app.get('/admin/maelezo-dump', async (req, res, next) => {
