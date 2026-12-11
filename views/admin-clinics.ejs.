@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Usimamizi wa Kliniki</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 30px;
+      background: #f5f7f8;
+      color: #333;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: auto;
+      background: white;
+      padding: 25px;
+      border-radius: 8px;
+    }
+
+    h1 {
+      color: #176b55;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid #ddd;
+      text-align: left;
+    }
+
+    th {
+      background: #176b55;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Usimamizi wa Kliniki</h1>
+
+    <h2>Kliniki Zilizosajiliwa</h2>
+
+    <% if (clinics && clinics.length > 0) { %>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Jina la Kliniki</th>
+            <th>ID</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% clinics.forEach((clinic, index) => { %>
+            <tr>
+              <td><%= index + 1 %></td>
+              <td><%= clinic.jina %></td>
+              <td><%= clinic.id %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } else { %>
+      <p>Hakuna kliniki zilizosajiliwa kwa sasa.</p>
+    <% } %>
+  </div>
+</body>
+</html>
